@@ -1,0 +1,19 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o MedinaAzul.zip -d p
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - run: |
+          cd p
+          npm i three@0.160.0 esbuild@0.23.0
+          npx esbuild src/game.js --bundle --minify --outfile=app/src/main/assets/game.js
+          gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: MedinaAzul-APK, path: p/app/build/outputs/apk/debug/app-debug.apk}
